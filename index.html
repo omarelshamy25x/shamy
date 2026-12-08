@@ -24,6 +24,7 @@
   .Y{background:var(--y);--fg:var(--b);--bg:var(--y)}
   .B{background:var(--b);--fg:var(--y);--bg:var(--b)}
   section,header,footer,nav{color:var(--fg)}
+  section[id],header[id]{scroll-margin-top:92px}
   a{color:inherit}
   :focus-visible{outline:4px solid var(--g);outline-offset:3px}
   .d{font-family:Gluten,cursive;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:-.01em}
@@ -177,7 +178,9 @@
     .card:nth-child(even){transform:none}
     .inst{flex-direction:column;align-items:stretch;gap:10px}
     .inst .copy{align-self:flex-end;margin-left:0}
-    .why li{grid-template-columns:1fr;gap:6px}
+    .why li{grid-template-columns:1fr;gap:4px}
+    .why li em{grid-row:auto;padding-top:0}
+    .why li b,.why li span{grid-column:1}
     footer .r2{flex-direction:column}
     .tick{font-size:.85rem}
   }
