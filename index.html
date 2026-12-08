@@ -4,322 +4,360 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>shamy — Arabic text, numbers and dates in pure Python</title>
-<meta name="description" content="Ten small Python libraries for Arabic text, numbers and dates. No dependencies, MIT, Python 3.8+.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231b3a8f'/><text x='16' y='23' font-family='system-ui,sans-serif' font-size='19' font-weight='700' fill='white' text-anchor='middle'>s</text></svg>">
+<meta name="description" content="Ten small Python libraries for Arabic text, numbers and dates. No dependencies, MIT, Python 3.8 and up.">
+<meta property="og:title" content="shamy — Arabic text, numbers and dates in pure Python">
+<meta property="og:description" content="Ten small Python libraries for Arabic. No dependencies, no models to download. MIT, Python 3.8 and up.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2356A6DC'/><circle cx='16' cy='16' r='6' fill='%23EFE933'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gluten:wght@600;800;900&family=Inter:wght@500;600;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#ffffff;
-    --bg-soft:#f6f7f9;
-    --card:#ffffff;
-    --ink:#101828;
-    --ink-soft:#475467;
-    --ink-faint:#667085;
-    --line:#e4e7ec;
-    --accent:#1b3a8f;
-    --accent-ink:#16307a;
-    --code-bg:#0f172a;
-    --code-ink:#e6edf7;
-    --radius:14px;
-    --max:1080px;
-    --step--1:0.8125rem;
-    --step-0:1rem;
-    --step-1:1.125rem;
-    --step-2:clamp(1.375rem,1.1rem + 1.1vw,1.75rem);
-    --step-3:clamp(2rem,1.4rem + 2.6vw,3.25rem);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0b0f17;
-      --bg-soft:#111725;
-      --card:#111725;
-      --ink:#eef2f8;
-      --ink-soft:#b3bccb;
-      --ink-faint:#8b95a6;
-      --line:#232c3d;
-      --accent:#93b4ff;
-      --accent-ink:#c3d3ff;
-      --code-bg:#070b12;
-      --code-ink:#dfe7f4;
-    }
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  :root{--b:#56A6DC;--y:#EFE933;--g:#C6C6C6;--w:#fff}
+  *{box-sizing:border-box;margin:0}
+  html{scroll-behavior:smooth}
   body{
-    margin:0;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    font-size:var(--step-0);
-    line-height:1.6;
-    -webkit-font-smoothing:antialiased;
+    font:600 18px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--b);background:var(--y);overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
   }
-  a{color:var(--accent);text-decoration:none}
-  a:hover{text-decoration:underline}
-  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
-  @media (max-width:560px){.wrap{padding:0 18px}}
+  .Y{background:var(--y);--fg:var(--b);--bg:var(--y)}
+  .B{background:var(--b);--fg:var(--y);--bg:var(--b)}
+  section,header,footer,nav{color:var(--fg)}
+  a{color:inherit}
+  :focus-visible{outline:4px solid var(--g);outline-offset:3px}
+  .d{font-family:Gluten,cursive;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:-.01em}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
 
-  header.site{
-    border-bottom:1px solid var(--line);
-    background:var(--bg);
+  /* buttons */
+  .btn{
+    display:inline-block;font:800 1rem Inter;background:var(--fg);color:var(--bg);
+    border:0;border-radius:999px;padding:.85em 1.7em;text-decoration:none;cursor:pointer;
+    transition:transform .15s ease;white-space:nowrap;
   }
-  header.site .wrap{
-    display:flex;align-items:center;justify-content:space-between;
-    height:64px;gap:16px;
+  .btn:hover{transform:scale(1.06) rotate(-2deg)}
+  .btn.g{background:var(--g);color:var(--b)}
+  .copy{
+    flex:none;border:0;border-radius:999px;background:var(--y);color:var(--b);
+    font:800 .75rem Inter;padding:.55em 1em;cursor:pointer;transition:transform .12s ease;
   }
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-0.01em;color:var(--ink)}
-  .brand:hover{text-decoration:none}
-  .mark{
-    width:28px;height:28px;border-radius:8px;background:var(--accent);
-    color:#fff;display:grid;place-items:center;font-size:16px;font-weight:700;
-    flex:none;
-  }
-  @media (prefers-color-scheme: dark){.mark{color:#0b0f17}}
-  nav.top{display:flex;gap:20px;font-size:var(--step--1);font-weight:500}
-  nav.top a{color:var(--ink-soft)}
-  nav.top a:hover{color:var(--ink);text-decoration:none}
-  @media (max-width:560px){nav.top{display:none}}
+  .copy:hover{transform:scale(1.08) rotate(-3deg)}
+  .copy:active{transform:scale(.94)}
 
-  .hero{padding:72px 0 56px;border-bottom:1px solid var(--line)}
-  @media (max-width:560px){.hero{padding:48px 0 40px}}
+  /* ticker */
+  .tick{background:var(--g);color:var(--b);overflow:hidden;white-space:nowrap;font-weight:800;font-size:.95rem;padding:.6em 0}
+  .tick div{display:inline-block;animation:slide 34s linear infinite}
+  .tick span{margin:0 1.4rem}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;background:var(--b);color:var(--y)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:18px}
+  .logo{font-family:Gluten,cursive;font-weight:900;font-size:1.6rem;text-transform:uppercase;text-decoration:none;letter-spacing:-.02em;display:flex;align-items:center;gap:.5rem}
+  .logo:hover{transform:rotate(-2deg)}
+  .logo i{width:16px;height:16px;border-radius:50%;background:var(--y);display:inline-block}
+  nav ul{display:flex;gap:1.6rem;list-style:none;padding:0;font-weight:800;font-size:.95rem;align-items:center}
+  nav ul a{text-decoration:none}
+  nav ul a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+  nav .btn{font-size:.9rem;padding:.6em 1.2em}
+
+  /* hero */
+  .hero{padding:52px 0 96px;position:relative;overflow:hidden}
+  .hero .wrap{display:block}
+  .hero-foot{display:grid;grid-template-columns:1.45fr .55fr;gap:30px 36px;align-items:end}
   .eyebrow{
-    font-size:var(--step--1);font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--ink-faint);margin:0 0 18px;
+    display:inline-block;background:var(--g);color:var(--b);border-radius:999px;
+    padding:.45em 1.1em;font:800 .78rem Inter;letter-spacing:.1em;text-transform:uppercase;margin-bottom:24px;
   }
-  h1{
-    font-size:var(--step-3);line-height:1.08;letter-spacing:-0.025em;
-    margin:0 0 20px;font-weight:700;max-width:20ch;
+  .hero h1{font-size:clamp(2.7rem,8.2vw,7.2rem);margin:0 0 26px}
+  .hero h1 .l1,.hero h1 .l2,.hero h1 .l3{display:block}
+  .hero h1 .l2{margin-left:.16em;transform:rotate(-2.5deg)}
+  .hero h1 .l3{transform:rotate(1.5deg)}
+  .ch{display:inline-block;opacity:0;transform:translateY(-.6em) rotate(8deg);animation:drop .6s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--i,0) * .035s)}
+  @keyframes drop{to{opacity:1;transform:none}}
+  .hero .lede{max-width:36ch;font-size:1.2rem;margin-bottom:26px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:26px}
+  .inst{
+    display:flex;align-items:center;gap:12px;background:var(--b);color:var(--y);
+    border-radius:16px;padding:13px 13px 13px 18px;max-width:100%;
   }
-  .lede{
-    font-size:var(--step-1);color:var(--ink-soft);margin:0 0 32px;max-width:58ch;
-    text-wrap:pretty;
+  .inst code{font-size:.86rem;white-space:pre-wrap;overflow-wrap:break-word;unicode-bidi:plaintext;display:block}
+  .inst .copy{margin-left:auto}
+
+  .badge{
+    position:relative;width:172px;height:172px;border-radius:50%;background:var(--b);color:var(--y);
+    display:grid;place-items:center;justify-self:center;flex:none;
   }
-  .install{
-    display:inline-flex;align-items:center;gap:12px;
-    background:var(--code-bg);color:var(--code-ink);
-    border-radius:10px;padding:12px 12px 12px 16px;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-    font-size:var(--step--1);max-width:100%;
+  .badge svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 18s linear infinite}
+  .badge text{font:800 11.5px Inter;fill:var(--y);letter-spacing:1.6px}
+  .badge i{font:900 2.4rem Gluten;font-style:normal}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* dividers */
+  .scal{height:20px;background:radial-gradient(circle at 50% 0,var(--y) 18px,transparent 19px) 0 0/40px 20px repeat-x,var(--b)}
+  .scal.r{background:radial-gradient(circle at 50% 0,var(--b) 18px,transparent 19px) 0 0/40px 20px repeat-x,var(--y)}
+  .checker{height:56px;background:conic-gradient(var(--y) 25%,var(--w) 0 50%,var(--y) 0 75%,var(--w) 0) 0 0/56px 56px}
+
+  /* mega band */
+  .mega{overflow:hidden;white-space:nowrap;padding:34px 0 0}
+  .mega div{display:inline-block;font-size:clamp(4rem,14vw,11rem);animation:slide 40s linear infinite}
+  .mega span{margin:0 .18em}
+
+  /* libraries */
+  .libs{padding:26px 0 104px}
+  .libs h2{font-size:clamp(2.6rem,7.5vw,5.6rem);margin-bottom:16px}
+  .sub{font-size:1.15rem;max-width:48ch;margin-bottom:36px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:22px}
+  .card{
+    background:var(--y);color:var(--b);border-radius:26px;padding:22px;
+    display:flex;flex-direction:column;gap:13px;transform:rotate(-.7deg);
+    transition:transform .18s ease;
   }
-  .install code{
-    white-space:pre-wrap;overflow-wrap:break-word;display:block;
-    unicode-bidi:plaintext;
+  .card:nth-child(even){transform:rotate(.7deg)}
+  .card:hover{transform:rotate(0) scale(1.015)}
+  .card h3{font:900 clamp(1.45rem,2.4vw,1.9rem) Gluten;text-transform:uppercase;line-height:1;letter-spacing:-.01em}
+  .card h3 a{text-decoration:none}
+  .card h3 a:hover{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:3px}
+  .card p{font-size:1rem;line-height:1.45;flex:1}
+  .card .cmd{
+    display:flex;align-items:center;gap:10px;background:var(--b);color:var(--y);
+    border-radius:999px;padding:6px 6px 6px 14px;
+  }
+  .card .cmd code{font-size:.78rem;white-space:nowrap;overflow-x:auto;unicode-bidi:plaintext}
+
+  /* recipes */
+  .recipes{padding:84px 0 104px}
+  .recipes h2{font-size:clamp(2.6rem,7.5vw,5.6rem);margin-bottom:14px}
+  .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .rec h3{font:900 1.65rem Gluten;text-transform:uppercase;line-height:1.05;margin-bottom:8px}
+  .rec p{font-size:.95rem;margin-bottom:12px;max-width:52ch}
+  .rec pre{
+    background:var(--b);color:var(--y);border-radius:18px;padding:18px;
+    overflow-x:auto;font-size:12.5px;line-height:1.65;unicode-bidi:plaintext;
+  }
+  .rec .note{font-size:.85rem;margin:10px 0 0;opacity:.85}
+
+  /* why */
+  .why{padding:84px 0 104px}
+  .why h2{font-size:clamp(2.6rem,7.5vw,5.6rem);margin-bottom:14px}
+  .why ol{list-style:none;padding:0;margin-top:26px}
+  .why li{display:grid;grid-template-columns:4.4rem 1fr;gap:6px 18px;align-items:start;padding:26px 0;border-bottom:3px dotted var(--y)}
+  .why li:first-child{border-top:3px dotted var(--y)}
+  .why li b{grid-column:2;font:900 clamp(1.6rem,3.8vw,2.7rem) Gluten;text-transform:uppercase;line-height:1}
+  .why li span{grid-column:2;font-size:1.05rem;max-width:62ch;margin-top:4px}
+  .why li em{grid-column:1;grid-row:1/3;font:900 1rem Inter;font-style:normal;letter-spacing:.1em;opacity:.8;padding-top:.7em}
+
+  /* footer */
+  footer{padding:64px 0 26px;overflow:hidden}
+  footer .big{font-size:clamp(4.2rem,25vw,19rem);line-height:.82;letter-spacing:-.03em}
+  footer .r2{display:flex;justify-content:space-between;gap:16px 26px;flex-wrap:wrap;font-weight:800;border-top:3px solid var(--b);padding-top:20px;margin-top:24px;font-size:.95rem}
+  footer a{text-decoration:none;margin-right:18px}
+  footer a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+
+  /* responsive */
+  @media (max-width:900px){
+    nav ul li.hide{display:none}
+    .hero .wrap{grid-template-columns:1fr}
+    .badge{display:none}
+    .hero{padding:36px 0 72px}
+    .hero h1 .l2,.hero h1 .l3{transform:none;margin-left:0}
+    .hero h1{font-size:clamp(2.2rem,10.1vw,4.2rem)}
+    .rgrid{grid-template-columns:1fr}
+    .libs,.recipes,.why{padding-bottom:76px}
   }
   @media (max-width:560px){
-    .install{flex-direction:column;align-items:stretch;gap:10px}
-    .install .copy{align-self:flex-end}
+    body{font-size:17px}
+    .wrap{padding:0 18px}
+    nav .wrap{height:64px}
+    nav ul li:not(:last-child){display:none}
+    .hero .lede{font-size:1.08rem}
+    .cards{grid-template-columns:1fr;gap:16px}
+    .card{transform:none;border-radius:22px}
+    .card:nth-child(even){transform:none}
+    .inst{flex-direction:column;align-items:stretch;gap:10px}
+    .inst .copy{align-self:flex-end;margin-left:0}
+    .why li{grid-template-columns:1fr;gap:6px}
+    footer .r2{flex-direction:column}
+    .tick{font-size:.85rem}
   }
-  .copy{
-    flex:none;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;
-    font:inherit;font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer;
-    line-height:1.3;
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .ch{opacity:1;transform:none}
   }
-  .copy:hover{background:rgba(255,255,255,.1)}
-  .hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-  .btn{
-    display:inline-block;border:1px solid var(--line);border-radius:9px;
-    padding:9px 15px;font-size:var(--step--1);font-weight:600;color:var(--ink);
-    background:var(--card);
-  }
-  .btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .btn.primary:hover{color:#fff;opacity:.92;text-decoration:none}
-  @media (prefers-color-scheme: dark){.btn.primary{color:#0b0f17}}
-
-  section{padding:64px 0}
-  @media (max-width:560px){section{padding:48px 0}}
-  h2{
-    font-size:var(--step-2);letter-spacing:-0.02em;line-height:1.2;
-    margin:0 0 8px;font-weight:700;
-  }
-  .section-note{color:var(--ink-soft);margin:0 0 32px;max-width:60ch;text-wrap:pretty}
-
-  .grid{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
-    gap:16px;
-  }
-  @media (max-width:560px){.grid{grid-template-columns:1fr;gap:12px}}
-  .card{
-    border:1px solid var(--line);border-radius:var(--radius);background:var(--card);
-    padding:20px;display:flex;flex-direction:column;gap:12px;
-    transition:border-color .15s ease, box-shadow .15s ease;
-  }
-  .card:hover{border-color:var(--accent);box-shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -12px rgba(16,24,40,.18)}
-  .card h3{margin:0;font-size:1rem;font-weight:700;letter-spacing:-0.01em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .card h3 a{color:var(--ink)}
-  .card h3 a:hover{color:var(--accent);text-decoration:none}
-  .card p{margin:0;color:var(--ink-soft);font-size:var(--step--1);line-height:1.55;flex:1;text-wrap:pretty}
-  .cmd{
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
-    background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;
-    padding:8px 8px 8px 11px;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-    font-size:12px;color:var(--ink-soft);
-  }
-  .cmd code{overflow-x:auto;white-space:nowrap;unicode-bidi:plaintext}
-  .cmd .copy{border-color:var(--line);color:var(--ink-faint)}
-  .cmd .copy:hover{background:var(--bg);color:var(--ink)}
-
-  .recipes{display:grid;gap:28px}
-  .recipe h3{margin:0 0 6px;font-size:var(--step-1);font-weight:650;letter-spacing:-0.01em}
-  .recipe p{margin:0 0 12px;color:var(--ink-soft);max-width:64ch}
-  pre{
-    margin:0;background:var(--code-bg);color:var(--code-ink);
-    border-radius:12px;padding:18px;overflow-x:auto;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-    font-size:13px;line-height:1.65;
-  }
-  pre code{unicode-bidi:plaintext}
-  .note{font-size:var(--step--1);color:var(--ink-faint);margin:10px 0 0;max-width:64ch}
-
-  .principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-  .principle{border-top:2px solid var(--line);padding-top:16px}
-  .principle h3{margin:0 0 6px;font-size:var(--step-0);font-weight:650}
-  .principle p{margin:0;color:var(--ink-soft);font-size:var(--step--1)}
-
-  footer.site{border-top:1px solid var(--line);padding:32px 0 56px;color:var(--ink-faint);font-size:var(--step--1)}
-  footer.site .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
-  footer.site a{color:var(--ink-soft)}
 </style>
 </head>
 <body>
 
-<header class="site">
+<div class="tick" aria-hidden="true">
+  <div>
+    <span>PURE PYTHON</span><span>·</span><span>ZERO DEPENDENCIES</span><span>·</span><span>MIT LICENCE</span><span>·</span><span>PYTHON 3.8 AND UP</span><span>·</span><span>TEN LIBRARIES FOR ARABIC</span><span>·</span>
+    <span>PURE PYTHON</span><span>·</span><span>ZERO DEPENDENCIES</span><span>·</span><span>MIT LICENCE</span><span>·</span><span>PYTHON 3.8 AND UP</span><span>·</span><span>TEN LIBRARIES FOR ARABIC</span><span>·</span>
+  </div>
+</div>
+
+<nav class="B">
   <div class="wrap">
-    <a class="brand" href="/shamy/"><span class="mark">s</span>shamy</a>
-    <nav class="top">
-      <a href="#libraries">Libraries</a>
-      <a href="#recipes">Recipes</a>
-      <a href="#about">About</a>
-      <a href="https://github.com/omarelshamy25x/shamy">GitHub</a>
-    </nav>
+    <a class="logo" href="#top">shamy<i></i></a>
+    <ul>
+      <li><a href="#libraries">Libraries</a></li>
+      <li class="hide"><a href="#recipes">Recipes</a></li>
+      <li class="hide"><a href="#why">Why</a></li>
+      <li><a href="https://github.com/omarelshamy25x/shamy">GitHub</a></li>
+      <li><a class="btn" href="#install">Install</a></li>
+    </ul>
   </div>
-</header>
+</nav>
 
-<main>
-  <div class="hero">
-    <div class="wrap">
-      <p class="eyebrow">Python &middot; MIT &middot; no dependencies</p>
-      <h1>Arabic text, numbers and dates in pure Python</h1>
-      <p class="lede">Ten small libraries. No models to download, nothing to compile, Python 3.8 and up. Each one solves a problem you hit the day your data is Arabic.</p>
-      <div class="install">
-        <code id="hero-cmd">pip install shamy-huruf shamy-jadwal shamy-hijri shamy-arabic-nlp</code>
-        <button class="copy" data-copy="#hero-cmd" type="button">Copy</button>
-      </div>
-      <div class="hero-links">
-        <a class="btn primary" href="#libraries">Browse the ten</a>
-        <a class="btn" href="https://pypi.org/search/?q=shamy">PyPI</a>
-        <a class="btn" href="https://github.com/omarelshamy25x/shamy-arabic-nlp">GitHub</a>
+<header class="hero Y" id="top">
+  <div class="wrap">
+      <span class="eyebrow">Pure Python · MIT · no dependencies</span>
+      <h1 class="d">
+        <span class="l1"><span class="ch" style="--i:1">A</span><span class="ch" style="--i:2">R</span><span class="ch" style="--i:3">A</span><span class="ch" style="--i:4">B</span><span class="ch" style="--i:5">I</span><span class="ch" style="--i:6">C</span>&nbsp;<span class="ch" style="--i:7">T</span><span class="ch" style="--i:8">E</span><span class="ch" style="--i:9">X</span><span class="ch" style="--i:10">T</span><span class="ch" style="--i:11">,</span></span>
+        <span class="l2"><span class="ch" style="--i:12">N</span><span class="ch" style="--i:13">U</span><span class="ch" style="--i:14">M</span><span class="ch" style="--i:15">B</span><span class="ch" style="--i:16">E</span><span class="ch" style="--i:17">R</span><span class="ch" style="--i:18">S</span>&nbsp;<span class="ch" style="--i:19">&amp;</span></span>
+        <span class="l3"><span class="ch" style="--i:20">D</span><span class="ch" style="--i:21">A</span><span class="ch" style="--i:22">T</span><span class="ch" style="--i:23">E</span><span class="ch" style="--i:24">S</span><span class="ch" style="--i:25">.</span></span>
+      </h1>
+      <div class="hero-foot">
+        <div>
+          <p class="lede">Ten small libraries for Arabic text, numbers and dates. Nothing to compile, no models to download, Python 3.8 and up.</p>
+          <div class="cta">
+            <a class="btn" href="#libraries">Browse the ten</a>
+            <a class="btn g" href="https://pypi.org/search/?q=shamy">PyPI</a>
+            <a class="btn g" href="https://github.com/omarelshamy25x/shamy-arabic-nlp">GitHub</a>
+          </div>
+          <div class="inst" id="install">
+            <code id="cmd-all">pip install shamy-huruf shamy-jadwal shamy-hijri shamy-arabic-nlp</code>
+            <button class="copy" data-copy="#cmd-all" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 172 172">
+            <defs><path id="circ" d="M86,86 m-66,0 a66,66 0 1,1 132,0 a66,66 0 1,1 -132,0"/></defs>
+            <text><textPath href="#circ" startOffset="0">MIT · NO DEPENDENCIES · PURE PYTHON · </textPath></text>
+          </svg>
+          <i>10</i>
+        </div>
       </div>
     </div>
+  </header>
+
+<div class="scal" aria-hidden="true"></div>
+
+<section class="B" id="libraries">
+  <div class="mega" aria-hidden="true">
+    <div><span>SHAMY</span><span>·</span><span>SHAMY</span><span>·</span><span>SHAMY</span><span>·</span><span>SHAMY</span><span>·</span><span>SHAMY</span><span>·</span><span>SHAMY</span><span>·</span><span>SHAMY</span><span>·</span><span>SHAMY</span><span>·</span><span>SHAMY</span><span>·</span><span>SHAMY</span><span>·</span></div>
   </div>
+  <div class="wrap libs">
+    <h2 class="d">The ten</h2>
+    <p class="sub">Every package is on PyPI under the same name as its repo. Install only the ones you need.</p>
+    <div class="cards">
 
-  <section id="libraries">
-    <div class="wrap">
-      <h2>The libraries</h2>
-      <p class="section-note">Every package is on PyPI under the same name as its repository. Install only the ones you need.</p>
-      <div class="grid">
+      <article class="card">
+        <h3><a href="https://github.com/omarelshamy25x/shamy-huruf">shamy-huruf</a></h3>
+        <p>Fold spellings so two ways of writing the same name match, and build the key you dedupe on.</p>
+        <div class="cmd"><code id="c1">pip install shamy-huruf</code><button class="copy" data-copy="#c1" type="button">Copy</button></div>
+      </article>
 
-        <article class="card">
-          <h3><a href="https://github.com/omarelshamy25x/shamy-huruf">shamy-huruf</a></h3>
-          <p>Fold spellings so two ways of writing the same name match, and build the search key you dedupe on.</p>
-          <div class="cmd"><code id="c-huruf">pip install shamy-huruf</code><button class="copy" data-copy="#c-huruf" type="button">Copy</button></div>
-        </article>
+      <article class="card">
+        <h3><a href="https://github.com/omarelshamy25x/shamy-arabic-nlp">shamy-arabic-nlp</a></h3>
+        <p>Normalization, Arabizi to Arabic script, and a dialect classifier baseline.</p>
+        <div class="cmd"><code id="c2">pip install shamy-arabic-nlp</code><button class="copy" data-copy="#c2" type="button">Copy</button></div>
+      </article>
 
-        <article class="card">
-          <h3><a href="https://github.com/omarelshamy25x/shamy-arabic-nlp">shamy-arabic-nlp</a></h3>
-          <p>Normalization, Arabizi to Arabic script, and a dialect classifier baseline.</p>
-          <div class="cmd"><code id="c-nlp">pip install shamy-arabic-nlp</code><button class="copy" data-copy="#c-nlp" type="button">Copy</button></div>
-        </article>
+      <article class="card">
+        <h3><a href="https://github.com/omarelshamy25x/shamy-hijri">shamy-hijri</a></h3>
+        <p>Umm al-Qura Hijri to Gregorian and back, 1343 to 1500 AH, in Arabic or English.</p>
+        <div class="cmd"><code id="c3">pip install shamy-hijri</code><button class="copy" data-copy="#c3" type="button">Copy</button></div>
+      </article>
 
-        <article class="card">
-          <h3><a href="https://github.com/omarelshamy25x/shamy-hijri">shamy-hijri</a></h3>
-          <p>Umm al-Qura Hijri to Gregorian and back, 1343 to 1500 AH, printed in Arabic or English.</p>
-          <div class="cmd"><code id="c-hijri">pip install shamy-hijri</code><button class="copy" data-copy="#c-hijri" type="button">Copy</button></div>
-        </article>
+      <article class="card">
+        <h3><a href="https://github.com/omarelshamy25x/shamy-jadwal">shamy-jadwal</a></h3>
+        <p>Tables that line up when the column is Arabic, and CSV that Excel opens clean.</p>
+        <div class="cmd"><code id="c4">pip install shamy-jadwal</code><button class="copy" data-copy="#c4" type="button">Copy</button></div>
+      </article>
 
-        <article class="card">
-          <h3><a href="https://github.com/omarelshamy25x/shamy-jadwal">shamy-jadwal</a></h3>
-          <p>Tables that line up when the column is Arabic, and CSV that Excel opens without question marks.</p>
-          <div class="cmd"><code id="c-jadwal">pip install shamy-jadwal</code><button class="copy" data-copy="#c-jadwal" type="button">Copy</button></div>
-        </article>
+      <article class="card">
+        <h3><a href="https://github.com/omarelshamy25x/shamy-tashkeel">shamy-tashkeel</a></h3>
+        <p>Name, count, order and strip the vowel marks on Arabic text.</p>
+        <div class="cmd"><code id="c5">pip install shamy-tashkeel</code><button class="copy" data-copy="#c5" type="button">Copy</button></div>
+      </article>
 
-        <article class="card">
-          <h3><a href="https://github.com/omarelshamy25x/shamy-tashkeel">shamy-tashkeel</a></h3>
-          <p>Name, count, order and strip the vowel marks on Arabic text.</p>
-          <div class="cmd"><code id="c-tashkeel">pip install shamy-tashkeel</code><button class="copy" data-copy="#c-tashkeel" type="button">Copy</button></div>
-        </article>
+      <article class="card">
+        <h3><a href="https://github.com/omarelshamy25x/shamy-tashih">shamy-tashih</a></h3>
+        <p>Repair text typed on the wrong keyboard layout, in either direction.</p>
+        <div class="cmd"><code id="c6">pip install shamy-tashih</code><button class="copy" data-copy="#c6" type="button">Copy</button></div>
+      </article>
 
-        <article class="card">
-          <h3><a href="https://github.com/omarelshamy25x/shamy-tashih">shamy-tashih</a></h3>
-          <p>Repair text typed on the wrong keyboard layout, in either direction.</p>
-          <div class="cmd"><code id="c-tashih">pip install shamy-tashih</code><button class="copy" data-copy="#c-tashih" type="button">Copy</button></div>
-        </article>
+      <article class="card">
+        <h3><a href="https://github.com/omarelshamy25x/shamy-arqam">shamy-arqam</a></h3>
+        <p>Digits in any script, Arabic separators, and numbers written out in words.</p>
+        <div class="cmd"><code id="c7">pip install shamy-arqam</code><button class="copy" data-copy="#c7" type="button">Copy</button></div>
+      </article>
 
-        <article class="card">
-          <h3><a href="https://github.com/omarelshamy25x/shamy-arqam">shamy-arqam</a></h3>
-          <p>Digits in any script, Arabic separators, and numbers written out in words.</p>
-          <div class="cmd"><code id="c-arqam">pip install shamy-arqam</code><button class="copy" data-copy="#c-arqam" type="button">Copy</button></div>
-        </article>
+      <article class="card">
+        <h3><a href="https://github.com/omarelshamy25x/shamy-waqt">shamy-waqt</a></h3>
+        <p>Relative time in Egyptian Arabic, both ways: a timestamp to &ldquo;3 days ago&rdquo;, and back.</p>
+        <div class="cmd"><code id="c8">pip install shamy-waqt</code><button class="copy" data-copy="#c8" type="button">Copy</button></div>
+      </article>
 
-        <article class="card">
-          <h3><a href="https://github.com/omarelshamy25x/shamy-waqt">shamy-waqt</a></h3>
-          <p>Relative time in Egyptian Arabic, both ways: a timestamp to &ldquo;3 days ago&rdquo;, and back.</p>
-          <div class="cmd"><code id="c-waqt">pip install shamy-waqt</code><button class="copy" data-copy="#c-waqt" type="button">Copy</button></div>
-        </article>
+      <article class="card">
+        <h3><a href="https://github.com/omarelshamy25x/shamy-taqsim">shamy-taqsim</a></h3>
+        <p>Peel the prefixes and suffixes off a word so search matches the stem.</p>
+        <div class="cmd"><code id="c9">pip install shamy-taqsim</code><button class="copy" data-copy="#c9" type="button">Copy</button></div>
+      </article>
 
-        <article class="card">
-          <h3><a href="https://github.com/omarelshamy25x/shamy-taqsim">shamy-taqsim</a></h3>
-          <p>Peel the prefixes and suffixes off a word so search matches the stem.</p>
-          <div class="cmd"><code id="c-taqsim">pip install shamy-taqsim</code><button class="copy" data-copy="#c-taqsim" type="button">Copy</button></div>
-        </article>
+      <article class="card">
+        <h3><a href="https://github.com/omarelshamy25x/shamy-tarqim">shamy-tarqim</a></h3>
+        <p>Arabic punctuation, and the spacing around it, in both directions.</p>
+        <div class="cmd"><code id="c10">pip install shamy-tarqim</code><button class="copy" data-copy="#c10" type="button">Copy</button></div>
+      </article>
 
-        <article class="card">
-          <h3><a href="https://github.com/omarelshamy25x/shamy-tarqim">shamy-tarqim</a></h3>
-          <p>Arabic punctuation, and the spacing around it, in both directions.</p>
-          <div class="cmd"><code id="c-tarqim">pip install shamy-tarqim</code><button class="copy" data-copy="#c-tarqim" type="button">Copy</button></div>
-        </article>
-
-      </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="recipes" style="background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
-    <div class="wrap">
-      <h2>Recipes</h2>
-      <p class="section-note">Four problems that come up early, and the shortest honest fix.</p>
-      <div class="recipes">
+<div class="scal r" aria-hidden="true"></div>
 
-        <div class="recipe">
-          <h3>A CSV that Excel opens without turning Arabic into question marks</h3>
-          <p>Excel on Windows reads the system code page unless the file starts with a UTF-8 byte order mark.</p>
+<section class="Y" id="recipes">
+  <div class="wrap recipes">
+    <h2 class="d">Recipes</h2>
+    <p class="sub">Four problems that come up early, and the shortest honest fix.</p>
+    <div class="rgrid">
+
+      <div class="rec">
+        <h3>A CSV Excel opens without question marks</h3>
+        <p>Excel on Windows reads the system code page unless the file starts with a UTF-8 byte order mark.</p>
 <pre><code>from shamy_jadwal import write_csv, read_csv
 
-write_csv("names.csv", [["<bdi>محمد</bdi>", "3"], ["<bdi>علي</bdi>", "12"]], headers=["<bdi>الاسم</bdi>", "<bdi>العدد</bdi>"])
-rows = read_csv("names.csv")   # UTF-8, a BOM, or the legacy cp1256 export</code></pre>
-          <p class="note">The standard library can do it with <code>encoding="utf-8-sig"</code>. Reach for shamy-jadwal when you also want <code>\r\n</code> line endings and the cp1256 files older exports produce.</p>
-        </div>
+write_csv("names.csv", [["<bdi>محمد</bdi>", "3"], ["<bdi>علي</bdi>", "12"]],
+          headers=["<bdi>الاسم</bdi>", "<bdi>العدد</bdi>"])
+rows = read_csv("names.csv")   # UTF-8, a BOM, or legacy cp1256</code></pre>
+        <p class="note">The standard library does it with encoding="utf-8-sig". Reach for shamy-jadwal when you also want the cp1256 files older exports produce.</p>
+      </div>
 
-        <div class="recipe">
-          <h3>Two spellings of the same name that will not match</h3>
-          <p>Character count is not display width, and a vowel mark is a code point that takes no room on screen.</p>
+      <div class="rec">
+        <h3>Two spellings, one name</h3>
+        <p>A vowel mark is a code point that takes no room on screen, and a hamza changes how a name is written.</p>
 <pre><code>from shamy_huruf import same, search_key
 
 same("<bdi>إبراهيم</bdi>", "<bdi>ابراهيم</bdi>")     # True
-search_key("  <bdi>محمدٌ</bdi>   <bdi>علي</bdi>  ")   # '<bdi>محمد علي</bdi>', the string to index</code></pre>
-        </div>
+search_key("  <bdi>محمدٌ</bdi>   <bdi>علي</bdi>  ")   # '<bdi>محمد علي</bdi>'</code></pre>
+        <p class="note">search_key returns the string to index, so the same person lands in one row instead of three.</p>
+      </div>
 
-        <div class="recipe">
-          <h3>Latin chat Arabic, back to Arabic script</h3>
-          <p>Arabizi as people actually type it, digits included.</p>
+      <div class="rec">
+        <h3>Chat Arabic, back to script</h3>
+        <p>Arabizi as people actually type it, digits and all.</p>
 <pre><code>from shamy_arabic import arabizi_to_arabic, is_arabizi
 
-is_arabizi("ana 3ayez a2ol 7aga")     # True
+is_arabizi("ana 3ayez a2ol 7aga")      # True
 arabizi_to_arabic("ezayak ya 7abibi")  # '<bdi>ازيك يا حبيبي</bdi>'</code></pre>
-        </div>
+        <p class="note">The classifier baseline ships with the same package, so you can see how far a rule set gets before reaching for a model.</p>
+      </div>
 
-        <div class="recipe">
-          <h3>A Hijri date, and the same date in Arabic</h3>
-          <p>Umm al-Qura is the Saudi civil calendar. Local moon sighting can differ by a day, so this is a calendar conversion, not a religious ruling.</p>
+      <div class="rec">
+        <h3>A Hijri date, in Arabic</h3>
+        <p>Umm al-Qura is the Saudi civil calendar. Moon sighting can differ by a day, so this is a conversion, not a ruling.</p>
 <pre><code>import datetime as dt
 from shamy_hijri import to_hijri, to_gregorian
 
@@ -327,59 +365,71 @@ h = to_hijri(dt.date(2024, 3, 11))
 h.format()                 # '1 Ramadan 1445 AH'
 h.format("ar")             # '1 <bdi>رمضان</bdi> 1445 <bdi>هـ</bdi>'
 to_gregorian(1446, 1, 1)   # datetime.date(2024, 7, 7)</code></pre>
-          <p class="note">From a shell: <code>python -m shamy_hijri --today</code> prints today in both calendars.</p>
-        </div>
-
       </div>
-    </div>
-  </section>
 
-  <section id="about">
-    <div class="wrap">
-      <h2>How these are written</h2>
-      <p class="section-note">The same rules in all ten repositories.</p>
-      <div class="principles">
-        <div class="principle">
-          <h3>Pure Python</h3>
-          <p>No dependencies and nothing to download. <code>pip install</code> and it runs.</p>
-        </div>
-        <div class="principle">
-          <h3>Honest limits</h3>
-          <p>Each README says what the library does not do, so you find out before you build on it.</p>
-        </div>
-        <div class="principle">
-          <h3>MIT</h3>
-          <p>Use them at work. Issues get answered, and contributions are welcome.</p>
-        </div>
-      </div>
     </div>
-  </section>
-</main>
+  </div>
+</section>
 
-<footer class="site">
+<div class="checker" aria-hidden="true"></div>
+
+<section class="B" id="why">
+  <div class="wrap why">
+    <h2 class="d">Why it is different</h2>
+    <p class="sub">Each README says what the library does not do, so you find out before you build on it, not after.</p>
+    <ol>
+      <li>
+        <em>01</em>
+        <b>Zero dependencies</b>
+        <span>Nothing to compile and no models to download. pip install and it runs, on Python 3.8 and up.</span>
+      </li>
+      <li>
+        <em>02</em>
+        <b>Tested in the open</b>
+        <span>A test suite in every repo, run on every push in GitHub Actions, with the badge on the README.</span>
+      </li>
+      <li>
+        <em>03</em>
+        <b>Arabic first</b>
+        <span>Written for Arabic input, not adapted to it: Umm al-Qura dates, Arabizi, vowel marks, bidi punctuation.</span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<div class="scal r" aria-hidden="true"></div>
+
+<footer class="Y">
   <div class="wrap">
-    <span>shamy &middot; ten libraries, MIT, Python 3.8+</span>
-    <span><a href="https://github.com/omarelshamy25x/shamy">Source</a> &middot; <a href="https://github.com/omarelshamy25x/shamy-arabic-nlp/issues">Open an issue</a></span>
+    <div class="d big">Shamy</div>
+    <div class="r2">
+      <span>Ten libraries. MIT. Python 3.8 and up.</span>
+      <span>
+        <a href="https://github.com/omarelshamy25x/shamy">Source</a>
+        <a href="https://pypi.org/search/?q=shamy">PyPI</a>
+        <a href="https://github.com/omarelshamy25x/shamy-arabic-nlp/issues">Open an issue</a>
+      </span>
+    </div>
   </div>
 </footer>
 
 <script>
 document.querySelectorAll('.copy').forEach(function(btn){
   btn.addEventListener('click', function(){
-    var el = document.querySelector(btn.dataset.copy);
+    var el=document.querySelector(btn.dataset.copy);
     if(!el) return;
-    var text = el.textContent.trim();
-    var done = function(){ btn.textContent='Copied'; setTimeout(function(){btn.textContent='Copy';},1400); };
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
-    } else { fallback(text, done); }
+    var text=el.textContent.trim(), label=btn.textContent;
+    var done=function(){btn.textContent='Copied';setTimeout(function(){btn.textContent=label;},1400);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallback(text,done);});
+    } else { fallback(text,done); }
   });
 });
-function fallback(text, done){
-  var ta = document.createElement('textarea');
-  ta.value = text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
-  document.body.appendChild(ta); ta.select();
-  try{ document.execCommand('copy'); done(); }catch(e){}
+function fallback(text,done){
+  var ta=document.createElement('textarea');
+  ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(e){}
   document.body.removeChild(ta);
 }
 </script>
