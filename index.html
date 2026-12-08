@@ -90,7 +90,8 @@
     margin:0 0 20px;font-weight:700;max-width:20ch;
   }
   .lede{
-    font-size:var(--step-1);color:var(--ink-soft);margin:0 0 32px;max-width:56ch;
+    font-size:var(--step-1);color:var(--ink-soft);margin:0 0 32px;max-width:58ch;
+    text-wrap:pretty;
   }
   .install{
     display:inline-flex;align-items:center;gap:12px;
@@ -100,8 +101,12 @@
     font-size:var(--step--1);max-width:100%;
   }
   .install code{
-    white-space:nowrap;overflow-x:auto;display:block;
+    white-space:pre-wrap;overflow-wrap:break-word;display:block;
     unicode-bidi:plaintext;
+  }
+  @media (max-width:560px){
+    .install{flex-direction:column;align-items:stretch;gap:10px}
+    .install .copy{align-self:flex-end}
   }
   .copy{
     flex:none;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;
@@ -126,10 +131,10 @@
     font-size:var(--step-2);letter-spacing:-0.02em;line-height:1.2;
     margin:0 0 8px;font-weight:700;
   }
-  .section-note{color:var(--ink-soft);margin:0 0 32px;max-width:60ch}
+  .section-note{color:var(--ink-soft);margin:0 0 32px;max-width:60ch;text-wrap:pretty}
 
   .grid{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
     gap:16px;
   }
   @media (max-width:560px){.grid{grid-template-columns:1fr;gap:12px}}
@@ -142,7 +147,7 @@
   .card h3{margin:0;font-size:1rem;font-weight:700;letter-spacing:-0.01em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .card h3 a{color:var(--ink)}
   .card h3 a:hover{color:var(--accent);text-decoration:none}
-  .card p{margin:0;color:var(--ink-soft);font-size:var(--step--1);line-height:1.55;flex:1}
+  .card p{margin:0;color:var(--ink-soft);font-size:var(--step--1);line-height:1.55;flex:1;text-wrap:pretty}
   .cmd{
     display:flex;align-items:center;justify-content:space-between;gap:8px;
     background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;
@@ -289,7 +294,7 @@
           <p>Excel on Windows reads the system code page unless the file starts with a UTF-8 byte order mark.</p>
 <pre><code>from shamy_jadwal import write_csv, read_csv
 
-write_csv("names.csv", [["محمد", "3"], ["علي", "12"]], headers=["الاسم", "العدد"])
+write_csv("names.csv", [["<bdi>محمد</bdi>", "3"], ["<bdi>علي</bdi>", "12"]], headers=["<bdi>الاسم</bdi>", "<bdi>العدد</bdi>"])
 rows = read_csv("names.csv")   # UTF-8, a BOM, or the legacy cp1256 export</code></pre>
           <p class="note">The standard library can do it with <code>encoding="utf-8-sig"</code>. Reach for shamy-jadwal when you also want <code>\r\n</code> line endings and the cp1256 files older exports produce.</p>
         </div>
@@ -299,8 +304,8 @@ rows = read_csv("names.csv")   # UTF-8, a BOM, or the legacy cp1256 export</code
           <p>Character count is not display width, and a vowel mark is a code point that takes no room on screen.</p>
 <pre><code>from shamy_huruf import same, search_key
 
-same("إبراهيم", "ابراهيم")       # True
-search_key("  محمدٌ   علي  ")    # 'محمد علي' — the string to index</code></pre>
+same("<bdi>إبراهيم</bdi>", "<bdi>ابراهيم</bdi>")     # True
+search_key("  <bdi>محمدٌ</bdi>   <bdi>علي</bdi>  ")   # '<bdi>محمد علي</bdi>', the string to index</code></pre>
         </div>
 
         <div class="recipe">
@@ -309,7 +314,7 @@ search_key("  محمدٌ   علي  ")    # 'محمد علي' — the string to i
 <pre><code>from shamy_arabic import arabizi_to_arabic, is_arabizi
 
 is_arabizi("ana 3ayez a2ol 7aga")     # True
-arabizi_to_arabic("ezayak ya 7abibi") # 'ازيك يا حبيبي'</code></pre>
+arabizi_to_arabic("ezayak ya 7abibi")  # '<bdi>ازيك يا حبيبي</bdi>'</code></pre>
         </div>
 
         <div class="recipe">
@@ -320,7 +325,7 @@ from shamy_hijri import to_hijri, to_gregorian
 
 h = to_hijri(dt.date(2024, 3, 11))
 h.format()                 # '1 Ramadan 1445 AH'
-h.format("ar")             # '1 رمضان 1445 هـ'
+h.format("ar")             # '1 <bdi>رمضان</bdi> 1445 <bdi>هـ</bdi>'
 to_gregorian(1446, 1, 1)   # datetime.date(2024, 7, 7)</code></pre>
           <p class="note">From a shell: <code>python -m shamy_hijri --today</code> prints today in both calendars.</p>
         </div>
